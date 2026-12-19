@@ -69,8 +69,8 @@ class Settings(BaseSettings):
     vector_store_backend: Literal["auto", "chroma", "local"] = "auto"
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
-    gemini_embedding_model: str = "text-embedding-004"
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
 
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"

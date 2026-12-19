@@ -27,9 +27,10 @@ _ALLOWED_MIME_TYPES = {
     "application/x-pdf",
     "application/octet-stream",  # Some browsers/curl send octet-stream; we verify magic bytes too
 }
-_WHITESPACE_RE = re.compile(r"[ \t]+")
+_WHITESPACE_RE = re.compile(r"[ \t]{2,}")
 _MULTI_NEWLINE_RE = re.compile(r"\n{3,}")
 _PAGE_NUMBER_LINE_RE = re.compile(r"^\s*(?:page\s+)?\d+(?:\s*(?:of|/)\s*\d+)?\s*$", re.IGNORECASE)
+_ORPHAN_BULLET_RE = re.compile(r"^[\u2022\u00b7\u25aa\u25e6\-\*]+$")
 
 
 @dataclass
@@ -68,12 +69,19 @@ def clean_pages(raw_pages: list[ExtractedPage]) -> list[ExtractedPage]:
     split_pages: list[tuple[int, list[str]]] = []
 
     for page in raw_pages:
-        lines = [_WHITESPACE_RE.sub(" ", ln).strip() for ln in page.text.splitlines()]
-        lines = [ln for ln in lines if ln]
+        lines: list[str] = []
+        for raw_ln in page.text.splitlines():
+            # Preserve light code indentation (<=4 spaces) while collapsing wide sort=True gaps
+            leading = len(raw_ln) - len(raw_ln.lstrip(" "))
+            collapsed = _WHITESPACE_RE.sub(" ", raw_ln.strip())
+            if not collapsed or _ORPHAN_BULLET_RE.match(collapsed):
+                continue
+            prefix = "    " if leading >= 4 and len(collapsed) < 100 else ""
+            lines.append(f"{prefix}{collapsed}")
         split_pages.append((page.page_number, lines))
         if lines:
-            first_lines[lines[0]] += 1
-            last_lines[lines[-1]] += 1
+            first_lines[lines[0].strip()] += 1
+            last_lines[lines[-1].strip()] += 1
 
     min_repeat = max(3, int(len(raw_pages) * 0.6))
     repeated_headers = {line for line, cnt in first_lines.items() if cnt >= min_repeat and len(line) <= 120}
@@ -83,11 +91,12 @@ def clean_pages(raw_pages: list[ExtractedPage]) -> list[ExtractedPage]:
     for page_num, lines in split_pages:
         kept: list[str] = []
         for idx, line in enumerate(lines):
-            if idx == 0 and line in repeated_headers:
+            stripped = line.strip()
+            if idx == 0 and stripped in repeated_headers:
                 continue
-            if idx == len(lines) - 1 and line in repeated_footers:
+            if idx == len(lines) - 1 and stripped in repeated_footers:
                 continue
-            if _PAGE_NUMBER_LINE_RE.match(line):
+            if _PAGE_NUMBER_LINE_RE.match(stripped):
                 continue
             kept.append(line)
         merged = "\n".join(kept)
@@ -118,7 +127,8 @@ def extract_pdf_pages(file_path: Path) -> tuple[int, list[ExtractedPage]]:
         raw_pages: list[ExtractedPage] = []
         for idx in range(total_pages):
             page = pdf.load_page(idx)
-            text = page.get_text("text") or ""
+            # sort=True preserves visual top-to-bottom reading order so explanations stay beside code/examples
+            text = page.get_text("text", sort=True) or ""
             if text.strip():
                 raw_pages.append(ExtractedPage(page_number=idx + 1, text=text))
 
@@ -410,3 +420,100 @@ class DocumentService:
         db.delete(doc)
         db.commit()
         return doc
+
+    def reprocess_document(self, db: Session, *, user_id: str, document_id: str) -> Document:
+        """Re-extract, re-chunk, re-embed, and re-index an existing uploaded PDF."""
+        doc = (
+            db.query(Document)
+            .filter(Document.id == document_id, Document.user_id == user_id)
+            .first()
+        )
+        if doc is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+
+        storage_path = Path(doc.storage_path).resolve()
+        if not storage_path.exists():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Original PDF file is missing from storage.",
+            )
+
+        # Clear old vectors and DB chunks first
+        try:
+            self.vector_store.delete_by_document(user_id=user_id, document_id=doc.id)
+        except Exception as exc:
+            logger.warning("Vector cleanup warning during reprocess for %s: %s", doc.id, exc)
+
+        db.query(DocumentChunk).filter(DocumentChunk.document_id == doc.id).delete()
+        doc.status = "processing"
+        doc.error_message = None
+        db.commit()
+
+        try:
+            total_pages, cleaned_pages = extract_pdf_pages(storage_path)
+            chunk_payloads = chunk_pages(
+                cleaned_pages,
+                chunk_size=self.settings.chunk_size,
+                chunk_overlap=self.settings.chunk_overlap,
+                max_chunks=self.settings.max_chunks_per_doc,
+            )
+            if not chunk_payloads:
+                raise ValueError("No usable text chunks could be created from this PDF.")
+
+            embeddings = self.embedding_service.embed_texts(
+                [c.text for c in chunk_payloads], is_query=False
+            )
+
+            vector_ids: list[str] = []
+            metadatas: list[dict[str, object]] = []
+            db_chunks: list[DocumentChunk] = []
+
+            for payload in chunk_payloads:
+                vector_id = f"{doc.id}:{payload.chunk_index}"
+                vector_ids.append(vector_id)
+                metadatas.append(
+                    {
+                        "user_id": user_id,
+                        "document_id": doc.id,
+                        "document_title": doc.filename,
+                        "page_number": payload.page_number,
+                        "chunk_index": payload.chunk_index,
+                    }
+                )
+                db_chunks.append(
+                    DocumentChunk(
+                        document_id=doc.id,
+                        user_id=user_id,
+                        chunk_index=payload.chunk_index,
+                        page_number=payload.page_number,
+                        text=payload.text,
+                        vector_id=vector_id,
+                        token_count=payload.token_count,
+                    )
+                )
+
+            self.vector_store.upsert(
+                ids=vector_ids,
+                embeddings=embeddings,
+                documents=[c.text for c in chunk_payloads],
+                metadatas=metadatas,
+            )
+
+            db.add_all(db_chunks)
+            doc.page_count = total_pages
+            doc.chunk_count = len(db_chunks)
+            doc.status = "completed"
+            doc.error_message = None
+            db.commit()
+            db.refresh(doc)
+            return doc
+        except Exception as exc:
+            db.rollback()
+            doc = db.query(Document).filter(Document.id == doc.id).first()
+            if doc:
+                doc.status = "failed"
+                doc.error_message = str(exc)[:500]
+                db.commit()
+                db.refresh(doc)
+            logger.warning("Reprocess failed for '%s': %s", doc.filename if doc else document_id, exc)
+            return doc

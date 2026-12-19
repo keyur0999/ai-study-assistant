@@ -109,12 +109,27 @@ class LLMService:
         question: str,
         chunks: list[RetrievedChunk],
         difficulty_level: str = "intermediate",
+        query_mode: str = "qa",
+        target_pages: list[int] | None = None,
     ) -> tuple[str, str]:
         """Generate a grounded RAG answer citing [n] indices from retrieved chunks."""
         context_block = "\n\n".join(
             f"[{c.index}] Source: {c.document_title} (Page {c.page_number})\n{c.text}"
             for c in chunks
         )
+        mode_instruction = ""
+        if query_mode == "overview":
+            mode_instruction = (
+                "5. The student asked for an overview/summary of the document. Organize your "
+                "response clearly by topic/page covering all provided passages with inline [n] citations.\n"
+            )
+        elif query_mode == "page":
+            pages_label = ", ".join(str(p) for p in (target_pages or [])) or "the requested page"
+            mode_instruction = (
+                f"5. The student specifically asked to explain page(s) {pages_label}. Break down every "
+                "concept, definition, and example shown on those page(s) with inline [n] citations.\n"
+            )
+
         system_prompt = (
             "You are an accurate AI Study Assistant tutor. Answer the student's question "
             "using ONLY the provided context passages. "
@@ -123,7 +138,8 @@ class LLMService:
             "2. Never invent facts, page numbers, or citations that are not in the context.\n"
             "3. If the context does not contain enough information to answer the question, "
             "state clearly that the uploaded material does not contain enough information.\n"
-            f"4. Adapt explanation depth for a {difficulty_level} learner."
+            f"4. Adapt explanation depth for a {difficulty_level} learner.\n"
+            f"{mode_instruction}"
         )
         user_prompt = (
             f"Context passages:\n{context_block}\n\n"
@@ -141,7 +157,53 @@ class LLMService:
             except Exception as exc:
                 logger.warning("LLM answer failed (%s); falling back to local synthesis.", exc)
 
-        return self._local_grounded_answer(question=question, chunks=chunks, difficulty_level=difficulty_level), "local"
+        return (
+            self._local_grounded_answer(
+                question=question,
+                chunks=chunks,
+                difficulty_level=difficulty_level,
+                query_mode=query_mode,
+                target_pages=target_pages,
+            ),
+            "local",
+        )
+
+    @staticmethod
+    def _is_heading_line(line: str) -> bool:
+        stripped = line.strip()
+        if not stripped or len(stripped) > 58 or line.startswith("    "):
+            return False
+        if any(tok in stripped for tok in ("=", "(", ")", "{", "}", "[", "]", ";", "\"", "'", "→")):
+            return False
+        if stripped.endswith((".", ":", ",", "?", "!")):
+            return False
+        words = stripped.split()
+        return 1 <= len(words) <= 6 and stripped[0].isupper()
+
+    def _summarize_chunk_for_overview(self, chunk: RetrievedChunk, difficulty_level: str) -> str:
+        lines = [ln.strip() for ln in chunk.text.splitlines() if ln.strip()]
+        headings = [ln for ln in lines if self._is_heading_line(ln)]
+        details = [
+            ln for ln in lines
+            if ln not in headings and not ln.startswith("#") and len(ln) >= 12
+        ]
+        # Prefer explanatory prose over raw syntax lines or short label headers ending with ":"
+        prose = [
+            ln for ln in details
+            if " " in ln
+            and not ln.endswith(":")
+            and not ln.startswith('"""')
+            and not re.match(
+                r"^(?:print|for|while|if|elif|else|def|class|import|from|try|except|finally|with|var\d*|my_|mydict|name\s*=|str\s*=|i\s*=|item\s*=|squares\s*=|p\s*=)",
+                ln,
+            )
+        ]
+        picked_details = (prose if prose else details)[: (1 if difficulty_level == "beginner" else 2)]
+        title = " · ".join(headings[:3]) if headings else f"Section from {chunk.document_title}"
+        detail_text = " ".join(d[:140] for d in picked_details)
+        if detail_text:
+            return f"**Page {chunk.page_number} — {title}** [{chunk.index}]\n  {detail_text}"
+        return f"**Page {chunk.page_number} — {title}** [{chunk.index}]"
 
     def _local_grounded_answer(
         self,
@@ -149,12 +211,68 @@ class LLMService:
         question: str,
         chunks: list[RetrievedChunk],
         difficulty_level: str,
+        query_mode: str = "qa",
+        target_pages: list[int] | None = None,
     ) -> str:
-        """Honest extractive answer built strictly from retrieved passages (no hallucination)."""
-        q_words = _content_words(question)
-        scored_sentences: list[tuple[float, str, RetrievedChunk]] = []
+        """Honest extractive answer built strictly from retrieved passages (cheatsheet + prose aware)."""
+        offline_footer = (
+            "\n\n_Running in local offline mode (no external LLM key configured). "
+            "Add `GEMINI_API_KEY` or `OPENAI_API_KEY` to `.env` for conversational AI explanations._"
+        )
 
+        # Overview / summary mode: cover every retrieved page clearly
+        if query_mode == "overview":
+            doc_names = list(dict.fromkeys(c.document_title for c in chunks))
+            header = (
+                f"Here is a topic-by-topic overview of **{', '.join(doc_names)}** "
+                f"({len(chunks)} page section(s) indexed):"
+            )
+            sections = [self._summarize_chunk_for_overview(c, difficulty_level) for c in chunks]
+            tip = "\n\nAsk about any specific page (e.g., \"explain page 3\") or concept for full details and examples."
+            return f"{header}\n\n" + "\n\n".join(sections) + tip + offline_footer
+
+        # Specific page mode: render the page cleanly with structure & examples preserved
+        if query_mode == "page":
+            pages_label = ", ".join(str(p) for p in sorted({c.page_number for c in chunks}))
+            blocks: list[str] = []
+            for c in chunks:
+                max_chars = 1600 if difficulty_level == "advanced" else (900 if difficulty_level == "beginner" else 1300)
+                body = c.text.strip()[:max_chars]
+                blocks.append(f"**{c.document_title} — Page {c.page_number}** [{c.index}]\n{body}")
+            return f"Here is the content from **Page {pages_label}**:\n\n" + "\n\n".join(blocks) + offline_footer
+
+        # Targeted Q&A mode: handle both prose sentences AND cheatsheet headings/code lines
+        q_words = _content_words(question) | {
+            w.lower() for w in _WORD_RE.findall(question.lower())
+            if len(w) >= 2 and w.lower() not in {"is", "in", "on", "of", "to", "do", "me", "my", "by", "an", "as", "at", "or", "be", "it", "no", "up"}
+        }
+        q_words -= {"explain", "expain", "explian", "tell", "give", "show", "pdf", "doc", "document", "notes", "what", "does", "how", "why", "mean"}
+
+        scored_blocks: list[tuple[float, str, RetrievedChunk]] = []
         for chunk in chunks:
+            # First score line-grouped sections (ideal for cheatsheets, bullets, code examples)
+            lines = [ln for ln in chunk.text.splitlines() if ln.strip()]
+            sections: list[str] = []
+            current: list[str] = []
+            for ln in lines:
+                if current and self._is_heading_line(ln) and len("\n".join(current)) >= 40:
+                    sections.append("\n".join(current))
+                    current = [ln]
+                else:
+                    current.append(ln)
+            if current:
+                sections.append("\n".join(current))
+
+            for sec in sections:
+                sec_lower = sec.lower()
+                sec_words = set(_WORD_RE.findall(sec_lower))
+                overlap = sum(1 for w in q_words if w in sec_words or (len(w) >= 4 and w in sec_lower))
+                if overlap > 0:
+                    ratio = overlap / max(1, len(q_words))
+                    score = overlap * 2.5 + ratio + chunk.score
+                    scored_blocks.append((score, sec[:700], chunk))
+
+            # Also add sentence-level matches for dense prose PDFs
             raw_sents = _SENTENCE_SPLIT_RE.split(chunk.text.replace("\n", " "))
             for sent in raw_sents:
                 s = sent.strip()
@@ -162,38 +280,38 @@ class LLMService:
                     continue
                 s_words = _content_words(s)
                 overlap = len(q_words & s_words)
-                ratio = (overlap / len(q_words)) if q_words else 0.0
-                score = overlap * 2.0 + ratio + chunk.score
-                scored_sentences.append((score, s, chunk))
+                if overlap > 0:
+                    ratio = overlap / max(1, len(q_words))
+                    score = overlap * 2.0 + ratio + chunk.score
+                    scored_blocks.append((score, s, chunk))
 
-        scored_sentences.sort(key=lambda item: item[0], reverse=True)
+        scored_blocks.sort(key=lambda item: item[0], reverse=True)
         picked: list[tuple[str, RetrievedChunk]] = []
         seen_text: set[str] = set()
-        max_sents = 3 if difficulty_level == "beginner" else (5 if difficulty_level == "advanced" else 4)
+        max_items = 2 if difficulty_level == "beginner" else (4 if difficulty_level == "advanced" else 3)
 
-        for _, sent, chunk in scored_sentences:
-            norm = sent.lower()[:80]
-            if norm in seen_text:
+        for _, snippet, chunk in scored_blocks:
+            norm = " ".join(snippet.lower().split())[:60]
+            if norm in seen_text or any(norm in prev or prev in norm for prev in seen_text):
                 continue
             seen_text.add(norm)
-            picked.append((sent, chunk))
-            if len(picked) >= max_sents:
+            picked.append((snippet, chunk))
+            if len(picked) >= max_items:
                 break
 
         if not picked:
             top = chunks[0]
             return (
-                f"Based on your uploaded material, here is the closest relevant excerpt:\n\n"
-                f"{top.text[:500]} [{top.index}]\n\n"
-                f"_Note: Generated in local offline mode (extractive summary). Add a Gemini or OpenAI API key in `.env` for synthesized explanations._"
+                f"From **{top.document_title} (Page {top.page_number})** [{top.index}]:\n\n"
+                f"{top.text[:900]}"
+                + offline_footer
             )
 
-        bullets = "\n".join(f"- {sent} [{chunk.index}]" for sent, chunk in picked)
+        body = "\n\n".join(f"{snippet} [{chunk.index}]" for snippet, chunk in picked)
         return (
             f"Based on your uploaded study material ({difficulty_level} mode):\n\n"
-            f"{bullets}\n\n"
-            f"_Note: Generated in local offline mode from retrieved passages. "
-            f"Add `GEMINI_API_KEY` or `OPENAI_API_KEY` in `.env` for richer conversational tutoring._"
+            f"{body}"
+            + offline_footer
         )
 
     def generate_quiz_raw(

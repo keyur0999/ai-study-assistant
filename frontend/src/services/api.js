@@ -101,6 +101,7 @@ export const api = {
       formData.append('file', file);
       return request('/documents/upload', { method: 'POST', body: formData });
     },
+    reprocess: (id) => request(`/documents/${id}/reprocess`, { method: 'POST' }),
     delete: (id) => request(`/documents/${id}`, { method: 'DELETE' }),
   },
 

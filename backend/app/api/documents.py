@@ -104,6 +104,17 @@ def get_document_chunks(
     return [DocumentChunkResponse.model_validate(c) for c in chunks]
 
 
+@router.post("/{document_id}/reprocess", response_model=DocumentResponse)
+def reprocess_document(
+    document_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    doc_service: DocumentService = Depends(get_document_service),
+) -> DocumentResponse:
+    doc = doc_service.reprocess_document(db, user_id=current_user.id, document_id=document_id)
+    return DocumentResponse.model_validate(doc)
+
+
 @router.delete("/{document_id}")
 def delete_document(
     document_id: str,

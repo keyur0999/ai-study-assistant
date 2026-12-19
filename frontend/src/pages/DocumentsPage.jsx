@@ -9,6 +9,7 @@ import {
   X,
   Loader2,
   Layers,
+  RefreshCw,
 } from 'lucide-react';
 import { api } from '../services/api.js';
 import StatusBadge from '../components/StatusBadge.jsx';
@@ -30,6 +31,7 @@ export default function DocumentsPage() {
   const [inspectDoc, setInspectDoc] = useState(null);
   const [chunks, setChunks] = useState([]);
   const [chunksLoading, setChunksLoading] = useState(false);
+  const [reprocessingId, setReprocessingId] = useState(null);
 
   const loadDocs = async () => {
     try {
@@ -94,6 +96,30 @@ export default function DocumentsPage() {
       setMessage({ type: 'error', text: err.message });
     } finally {
       setChunksLoading(false);
+    }
+  };
+
+  const handleReprocess = async (doc) => {
+    setReprocessingId(doc.id);
+    setMessage({ type: '', text: '' });
+    try {
+      const updated = await api.documents.reprocess(doc.id);
+      if (updated.status === 'failed') {
+        setMessage({
+          type: 'error',
+          text: `Reprocess failed for "${updated.filename}": ${updated.error_message || 'Unknown error.'}`,
+        });
+      } else {
+        setMessage({
+          type: 'success',
+          text: `Re-indexed "${updated.filename}" — ${updated.page_count} page(s), ${updated.chunk_count} chunk(s).`,
+        });
+      }
+      await loadDocs();
+    } catch (err) {
+      setMessage({ type: 'error', text: err.message });
+    } finally {
+      setReprocessingId(null);
     }
   };
 
@@ -261,6 +287,14 @@ export default function DocumentsPage() {
                             Chunks
                           </button>
                         )}
+                        <button
+                          onClick={() => handleReprocess(doc)}
+                          disabled={reprocessingId === doc.id}
+                          className="btn-secondary px-2.5 py-1.5 text-xs"
+                          title="Re-extract and re-index PDF"
+                        >
+                          <RefreshCw className={`h-3.5 w-3.5 ${reprocessingId === doc.id ? 'animate-spin' : ''}`} />
+                        </button>
                         <button
                           onClick={() => handleDelete(doc)}
                           className="btn-danger px-2.5 py-1.5 text-xs"

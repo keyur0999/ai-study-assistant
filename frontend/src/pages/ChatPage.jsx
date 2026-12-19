@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
 import {
   Send,
   Plus,
@@ -7,11 +8,20 @@ import {
   FileText,
   AlertTriangle,
   Loader2,
+  Info,
 } from 'lucide-react';
 import { api } from '../services/api.js';
 import CitationChips from '../components/CitationChips.jsx';
 
+const QUICK_PROMPTS = [
+  'Summarize this PDF',
+  'List all topics covered in my PDF',
+  'Explain page 1',
+];
+
 export default function ChatPage() {
+  const { health } = useOutletContext() || {};
+  const isOfflineMode = health?.privacy?.ai_provider === 'local';
   const bottomRef = useRef(null);
   const [docs, setDocs] = useState([]);
   const [selectedDocIds, setSelectedDocIds] = useState([]);
@@ -75,9 +85,8 @@ export default function ChatPage() {
     );
   };
 
-  const handleSend = async (e) => {
-    e.preventDefault();
-    const question = input.trim();
+  const sendQuestion = async (rawQuestion) => {
+    const question = rawQuestion.trim();
     if (!question || sending) return;
 
     setError('');
@@ -118,6 +127,11 @@ export default function ChatPage() {
     } finally {
       setSending(false);
     }
+  };
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    sendQuestion(input);
   };
 
   return (
@@ -242,11 +256,21 @@ export default function ChatPage() {
               </p>
             </div>
           </div>
+          {isOfflineMode && (
+            <Link
+              to="/settings"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              title="Add GEMINI_API_KEY or OPENAI_API_KEY in .env for full generative tutoring"
+            >
+              <Info className="h-3 w-3 text-teal-600" />
+              Local extractive mode
+            </Link>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-16 max-w-md mx-auto">
+            <div className="h-full flex flex-col items-center justify-center text-center py-12 max-w-md mx-auto">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-50 text-[#0F3557] dark:bg-slate-800 dark:text-teal-300">
                 <MessageSquareText className="h-6 w-6" />
               </div>
@@ -258,6 +282,18 @@ export default function ChatPage() {
                 citations. If your PDFs don’t cover a question, the assistant will say so instead
                 of guessing.
               </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {QUICK_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => sendQuestion(prompt)}
+                    className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-teal-400 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             messages.map((m) => (

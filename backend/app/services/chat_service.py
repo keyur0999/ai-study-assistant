@@ -121,8 +121,8 @@ class ChatService:
             provider_used = "system"
             retrieved: list[RetrievedChunk] = []
         else:
-            # 4. Semantic retrieval strictly scoped to user_id and selected documents
-            retrieved = self.retrieval_service.retrieve(
+            # 4. Intent-aware retrieval strictly scoped to user_id and selected documents
+            retrieved, intent = self.retrieval_service.retrieve_with_intent(
                 db,
                 user_id=user_id,
                 query=question,
@@ -131,11 +131,18 @@ class ChatService:
 
             # 5. Honest refusal when retrieval finds no sufficiently relevant passage
             if not retrieved:
-                answer = (
-                    "The uploaded study material does not contain enough relevant information "
-                    "to answer this question reliably. Try rephrasing with terms from your PDF "
-                    "or selecting additional documents."
-                )
+                if intent.mode == "page" and intent.target_pages:
+                    wanted = ", ".join(str(p) for p in intent.target_pages)
+                    answer = (
+                        f"Page {wanted} was not found in the selected document(s). "
+                        "Check the document's page count in the Documents tab and try another page number."
+                    )
+                else:
+                    answer = (
+                        "The uploaded study material does not contain enough relevant information "
+                        "to answer this question reliably. Try rephrasing with terms from your PDF, "
+                        "asking to 'summarize this PDF', or asking for a specific page (e.g., 'explain page 1')."
+                    )
                 insufficient = True
                 citations = []
                 provider_used = self.llm_service.provider
@@ -144,6 +151,8 @@ class ChatService:
                     question=question,
                     chunks=retrieved,
                     difficulty_level=difficulty_level,
+                    query_mode=intent.mode,
+                    target_pages=intent.target_pages,
                 )
                 insufficient = False
                 citations = self._verify_citations(answer, retrieved)
