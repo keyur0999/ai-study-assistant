@@ -52,8 +52,8 @@ export default function App() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#0B1220]">
-        <div className="text-sm font-medium text-slate-500">Loading workspace...</div>
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] dark:bg-[#101828]">
+        <div className="text-sm font-medium text-[#64748B] dark:text-slate-400">Loading workspace...</div>
       </div>
     );
   }
