@@ -36,19 +36,19 @@ export default function AuthPage({ onAuth }) {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-slate-50 dark:bg-[#0B1220]">
+    <div className="min-h-screen grid lg:grid-cols-2 bg-[#F8FAFC] dark:bg-[#101828]">
       {/* Left Brand Panel */}
-      <div className="hidden lg:flex flex-col justify-between bg-[#0F3557] text-white p-12 relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-teal-500/15 blur-3xl" />
-        <div className="absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-sky-400/10 blur-3xl" />
+      <div className="hidden lg:flex flex-col justify-between bg-[#101828] text-white p-12 relative overflow-hidden">
+        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#8B5CF6]/15 blur-3xl" />
+        <div className="absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-[#2563EB]/20 blur-3xl" />
 
         <div className="relative flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-500/20 border border-teal-400/30 text-teal-300">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2563EB] text-white">
             <GraduationCap className="h-6 w-6" />
           </div>
           <div>
             <div className="text-lg font-bold tracking-tight">AI Study Assistant</div>
-            <div className="text-xs text-teal-300 font-medium">Grounded Personal Tutor</div>
+            <div className="text-xs text-[#A78BFA] font-medium">Grounded Personal Tutor</div>
           </div>
         </div>
 
@@ -80,7 +80,7 @@ export default function AuthPage({ onAuth }) {
               },
             ].map(({ Icon, title, desc }) => (
               <div key={title} className="flex items-start gap-3">
-                <div className="mt-0.5 rounded-lg bg-white/10 p-2 text-teal-300">
+                <div className="mt-0.5 rounded-lg bg-white/10 p-2 text-[#A78BFA]">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div>
@@ -101,20 +101,20 @@ export default function AuthPage({ onAuth }) {
       <div className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md space-y-6">
           <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F3557] text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2563EB] text-white">
               <GraduationCap className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold text-[#0F3557] dark:text-white">
+            <span className="text-lg font-bold text-[#172033] dark:text-white">
               AI Study Assistant
             </span>
           </div>
 
           <div className="card p-7 sm:p-8 space-y-6">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-[#172033] dark:text-white">
                 {mode === 'login' ? 'Welcome back' : 'Create your account'}
               </h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
                 {mode === 'login'
                   ? 'Sign in to access your documents, chats, quizzes, and study plans.'
                   : 'Start building your private, grounded study workspace.'}
@@ -122,8 +122,8 @@ export default function AuthPage({ onAuth }) {
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#B91C1C] dark:border-[#DC2626]/40 dark:bg-[#DC2626]/15 dark:text-red-300">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#DC2626]" />
                 <span>{error}</span>
               </div>
             )}
@@ -181,7 +181,7 @@ export default function AuthPage({ onAuth }) {
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#172033] dark:hover:text-slate-200 cursor-pointer"
                     aria-label="Toggle password visibility"
                   >
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -198,7 +198,7 @@ export default function AuthPage({ onAuth }) {
               </button>
             </form>
 
-            <div className="text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="text-center text-sm text-[#64748B] dark:text-slate-400">
               {mode === 'login' ? (
                 <>
                   New here?{' '}
@@ -208,7 +208,7 @@ export default function AuthPage({ onAuth }) {
                       setMode('register');
                       setError('');
                     }}
-                    className="font-semibold text-teal-700 hover:underline dark:text-teal-400 cursor-pointer"
+                    className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline dark:text-[#60A5FA] cursor-pointer"
                   >
                     Create an account
                   </button>
@@ -222,7 +222,7 @@ export default function AuthPage({ onAuth }) {
                       setMode('login');
                       setError('');
                     }}
-                    className="font-semibold text-teal-700 hover:underline dark:text-teal-400 cursor-pointer"
+                    className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline dark:text-[#60A5FA] cursor-pointer"
                   >
                     Sign in
                   </button>
@@ -231,9 +231,9 @@ export default function AuthPage({ onAuth }) {
             </div>
 
             {mode === 'login' && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-700 dark:bg-slate-800/60 flex items-center justify-between gap-3">
-                <div className="text-slate-600 dark:text-slate-300">
-                  <div className="font-semibold text-slate-800 dark:text-white">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs dark:border-slate-700 dark:bg-[#101828] flex items-center justify-between gap-3">
+                <div className="text-[#64748B] dark:text-slate-300">
+                  <div className="font-semibold text-[#172033] dark:text-white">
                     Local Demo Account
                   </div>
                   <div className="font-mono mt-0.5">student@example.com / DemoPass123!</div>

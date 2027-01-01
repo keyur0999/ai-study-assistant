@@ -42,28 +42,28 @@ export default function DashboardPage({ user }) {
       value: progress ? progress.completed_documents : 0,
       sub: `${docs.length} uploaded total`,
       Icon: FileText,
-      accent: 'text-[#0F3557] bg-navy-50 dark:bg-navy-900/50 dark:text-sky-300',
+      accent: 'text-[#2563EB] bg-[#EFF6FF] dark:bg-[#2563EB]/20 dark:text-blue-300',
     },
     {
       label: 'Quiz Accuracy',
       value: progress ? `${progress.overall_accuracy_pct.toFixed(0)}%` : '0%',
       sub: `${progress?.total_questions_answered ?? 0} questions answered`,
       Icon: Target,
-      accent: 'text-teal-700 bg-teal-50 dark:bg-teal-950/60 dark:text-teal-300',
+      accent: 'text-[#16A34A] bg-[#F0FDF4] dark:bg-[#16A34A]/20 dark:text-green-300',
     },
     {
       label: 'Weak Topics',
       value: progress ? progress.weak_topics.length : 0,
       sub: 'Backed by min. attempts',
       Icon: AlertTriangle,
-      accent: 'text-rose-700 bg-rose-50 dark:bg-rose-950/50 dark:text-rose-300',
+      accent: 'text-[#DC2626] bg-[#FEF2F2] dark:bg-[#DC2626]/20 dark:text-red-300',
     },
     {
       label: 'Open Plan Tasks',
       value: plans.reduce((acc, p) => acc + Math.max(0, p.total_tasks - p.completed_tasks), 0),
       sub: `${plans.length} study plan(s)`,
       Icon: CalendarRange,
-      accent: 'text-amber-700 bg-amber-50 dark:bg-amber-950/50 dark:text-amber-300',
+      accent: 'text-[#F59E0B] bg-[#FFFBEB] dark:bg-[#F59E0B]/20 dark:text-amber-300',
     },
   ];
 
@@ -71,10 +71,10 @@ export default function DashboardPage({ user }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
             Welcome back, {user?.name?.split(' ')[0] || 'Student'}
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Track your uploaded material, grounded study chats, quiz accuracy, and revision plan.
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function DashboardPage({ user }) {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+        <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C] dark:border-[#DC2626]/40 dark:bg-[#DC2626]/15 dark:text-red-300">
           {error}
         </div>
       )}
@@ -101,13 +101,13 @@ export default function DashboardPage({ user }) {
         {stats.map(({ label, value, sub, Icon, accent }) => (
           <div key={label} className="card p-5 flex items-start justify-between">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
                 {label}
               </div>
-              <div className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
+              <div className="mt-2 text-3xl font-bold text-[#172033] dark:text-white">
                 {loading ? '—' : value}
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sub}</div>
+              <div className="mt-1 text-xs text-[#64748B] dark:text-slate-400">{sub}</div>
             </div>
             <div className={`rounded-xl p-2.5 ${accent}`}>
               <Icon className="h-5 w-5" />
@@ -124,33 +124,36 @@ export default function DashboardPage({ user }) {
             title: '1. Upload & Index PDFs',
             desc: 'Extract clean page-by-page text, chunk passages, and index vectors.',
             Icon: FileText,
+            iconClass: 'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-blue-300',
           },
           {
             to: '/chat',
             title: '2. Ask with Citations',
             desc: 'Receive grounded answers pointing directly to supporting pages.',
             Icon: MessageSquareText,
+            iconClass: 'bg-[#F5F3FF] text-[#8B5CF6] dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD]',
           },
           {
             to: '/quizzes',
             title: '3. Practice & Diagnose',
             desc: 'Generate validated MCQs and short answers to reveal weak topics.',
             Icon: ClipboardCheck,
+            iconClass: 'bg-[#F5F3FF] text-[#8B5CF6] dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD]',
           },
-        ].map(({ to, title, desc, Icon }) => (
+        ].map(({ to, title, desc, Icon, iconClass }) => (
           <Link
             key={to}
             to={to}
-            className="card p-5 group hover:border-teal-400 dark:hover:border-teal-600 transition-colors"
+            className="card p-5 group hover:border-[#2563EB] dark:hover:border-[#3B82F6] transition-colors"
           >
             <div className="flex items-center justify-between">
-              <div className="rounded-xl bg-teal-50 p-2 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+              <div className={`rounded-xl p-2 ${iconClass}`}>
                 <Icon className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all" />
+              <ArrowRight className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all" />
             </div>
-            <h2 className="mt-3.5 text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{desc}</p>
+            <h2 className="mt-3.5 text-sm font-semibold text-[#172033] dark:text-white">{title}</h2>
+            <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400 leading-relaxed">{desc}</p>
           </Link>
         ))}
       </div>
@@ -159,24 +162,24 @@ export default function DashboardPage({ user }) {
         {/* Recent Documents */}
         <section className="card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-[#172033] dark:text-white">
               Recent Study Documents
             </h2>
             <Link
               to="/documents"
-              className="text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+              className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
             >
               View all
             </Link>
           </div>
           {loading ? (
-            <div className="text-sm text-slate-500 py-6 text-center">Loading documents...</div>
+            <div className="text-sm text-[#64748B] py-6 text-center">Loading documents...</div>
           ) : docs.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center dark:border-slate-700">
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            <div className="rounded-xl border border-dashed border-[#E2E8F0] p-6 text-center dark:border-slate-700">
+              <p className="text-sm font-medium text-[#172033] dark:text-slate-200">
                 No PDFs uploaded yet
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#64748B] mt-1">
                 Upload lecture notes or textbooks to unlock RAG chat and quizzes.
               </p>
               <Link to="/documents" className="btn-primary mt-4 text-xs">
@@ -184,14 +187,14 @@ export default function DashboardPage({ user }) {
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="divide-y divide-[#E2E8F0] dark:divide-slate-700/80">
               {docs.slice(0, 5).map((doc) => (
                 <li key={doc.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                    <div className="truncate text-sm font-medium text-[#172033] dark:text-slate-100">
                       {doc.filename}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-[#64748B] dark:text-slate-400">
                       {doc.page_count} page(s) · {doc.chunk_count} chunk(s)
                     </div>
                   </div>
@@ -206,12 +209,12 @@ export default function DashboardPage({ user }) {
         <section className="card p-5 space-y-5">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-[#172033] dark:text-white">
                 Topics Needing Revision
               </h2>
               <Link
                 to="/progress"
-                className="text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
               >
                 Progress details
               </Link>
@@ -221,35 +224,35 @@ export default function DashboardPage({ user }) {
                 {progress.weak_topics.slice(0, 3).map((t) => (
                   <div
                     key={t.topic}
-                    className="rounded-xl border border-rose-200/70 bg-rose-50/50 p-3 dark:border-rose-900/50 dark:bg-rose-950/30"
+                    className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 dark:border-[#DC2626]/40 dark:bg-[#DC2626]/15"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <span className="text-sm font-semibold text-[#172033] dark:text-white">
                         {t.topic}
                       </span>
-                      <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                      <span className="text-xs font-bold text-[#DC2626] dark:text-red-300">
                         {t.accuracy_pct.toFixed(0)}%
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{t.evidence}</p>
+                    <p className="mt-1 text-xs text-[#64748B] dark:text-slate-300">{t.evidence}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500 dark:text-slate-400 rounded-xl bg-slate-50 p-3.5 dark:bg-slate-800/50">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 rounded-xl bg-[#F8FAFC] p-3.5 dark:bg-[#101828]">
                 No confirmed weak topics yet. {progress?.weak_topic_rule}
               </p>
             )}
           </div>
 
-          <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div className="border-t border-[#E2E8F0] pt-4 dark:border-slate-700/80">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-[#172033] dark:text-white">
                 Upcoming Revision Tasks
               </h2>
               <Link
                 to="/planner"
-                className="text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
               >
                 Open planner
               </Link>
@@ -259,13 +262,13 @@ export default function DashboardPage({ user }) {
                 {activeTasks.map((t) => (
                   <li
                     key={t.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 px-3 py-2 text-xs dark:border-slate-800"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs dark:border-slate-700/80"
                   >
                     <div className="min-w-0">
-                      <span className="font-semibold text-slate-800 dark:text-slate-100">
+                      <span className="font-semibold text-[#172033] dark:text-slate-100">
                         {t.topic}
                       </span>
-                      <span className="text-slate-500 dark:text-slate-400">
+                      <span className="text-[#64748B] dark:text-slate-400">
                         {' '}
                         · {t.estimated_minutes}m · due {t.due_date}
                       </span>
@@ -275,7 +278,7 @@ export default function DashboardPage({ user }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#64748B] dark:text-slate-400">
                 Create a personalized revision plan to schedule weak topics around your deadlines.
               </p>
             )}

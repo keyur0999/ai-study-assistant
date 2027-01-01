@@ -140,20 +140,20 @@ export default function ChatPage() {
       <div className="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
         <div className="card p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
               Document Scope
             </h2>
             {selectedDocIds.length > 0 && (
               <button
                 onClick={() => setSelectedDocIds([])}
-                className="text-[11px] font-medium text-teal-700 hover:underline dark:text-teal-400 cursor-pointer"
+                className="text-[11px] font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline dark:text-[#60A5FA] cursor-pointer"
               >
                 All docs
               </button>
             )}
           </div>
           {docs.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#64748B]">
               No completed PDFs yet. Upload one in Documents to ground answers.
             </p>
           ) : (
@@ -165,24 +165,24 @@ export default function ChatPage() {
                     key={doc.id}
                     className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs cursor-pointer ${
                       checked
-                        ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 dark:border-teal-700'
-                        : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60'
+                        ? 'border-[#2563EB] bg-[#EFF6FF] text-[#172033] dark:bg-[#2563EB]/20 dark:border-[#3B82F6] dark:text-blue-100'
+                        : 'border-[#E2E8F0] hover:bg-[#F8FAFC] dark:border-slate-700 dark:hover:bg-slate-800/60'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleDocScope(doc.id)}
-                      className="rounded accent-teal-600"
+                      className="rounded accent-[#2563EB]"
                     />
-                    <FileText className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                    <FileText className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
                     <span className="truncate flex-1">{doc.filename}</span>
                   </label>
                 );
               })}
             </div>
           )}
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
             <label className="label-text" htmlFor="depth-select">
               Explanation Level
             </label>
@@ -201,7 +201,7 @@ export default function ChatPage() {
 
         <div className="card p-4 flex-1 flex flex-col min-h-[220px]">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
               Conversations
             </h2>
             <button onClick={startNewChat} className="btn-secondary px-2.5 py-1 text-xs">
@@ -210,7 +210,7 @@ export default function ChatPage() {
             </button>
           </div>
           {conversations.length === 0 ? (
-            <p className="text-xs text-slate-500 py-4 text-center">No saved chats yet.</p>
+            <p className="text-xs text-[#64748B] py-4 text-center">No saved chats yet.</p>
           ) : (
             <ul className="space-y-1.5 overflow-y-auto flex-1 pr-1">
               {conversations.map((c) => (
@@ -219,15 +219,15 @@ export default function ChatPage() {
                   onClick={() => loadConversation(c.id)}
                   className={`group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs cursor-pointer ${
                     activeConvId === c.id
-                      ? 'bg-[#0F3557] text-white dark:bg-teal-600'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                      ? 'bg-[#2563EB] text-white'
+                      : 'text-[#172033] hover:bg-[#F8FAFC] dark:text-slate-300 dark:hover:bg-slate-800'
                   }`}
                 >
                   <span className="truncate font-medium">{c.title}</span>
                   <button
                     onClick={(e) => deleteConv(e, c.id)}
                     className={`opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-black/10 cursor-pointer ${
-                      activeConvId === c.id ? 'text-white' : 'text-slate-400 hover:text-rose-500'
+                      activeConvId === c.id ? 'text-white' : 'text-[#64748B] hover:text-[#DC2626]'
                     }`}
                     title="Delete conversation"
                   >
@@ -242,14 +242,14 @@ export default function ChatPage() {
 
       {/* Main Chat Panel */}
       <div className="lg:col-span-8 xl:col-span-9 card flex flex-col overflow-hidden min-h-[540px]">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E8F0] dark:border-slate-700/80">
           <div className="flex items-center gap-2.5">
-            <MessageSquareText className="h-5 w-5 text-teal-600" />
+            <MessageSquareText className="h-5 w-5 text-[#8B5CF6]" />
             <div>
-              <h1 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h1 className="text-sm font-semibold text-[#172033] dark:text-white">
                 Grounded RAG Study Chat
               </h1>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {selectedDocIds.length === 0
                   ? 'Searching across all completed PDFs'
                   : `Scoped to ${selectedDocIds.length} selected document(s)`}
@@ -259,10 +259,10 @@ export default function ChatPage() {
           {isOfflineMode && (
             <Link
               to="/settings"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1 text-[11px] font-medium text-[#6D28D9] hover:border-[#8B5CF6] dark:border-[#8B5CF6]/40 dark:bg-[#8B5CF6]/15 dark:text-[#DDD6FE]"
               title="Add GEMINI_API_KEY or OPENAI_API_KEY in .env for full generative tutoring"
             >
-              <Info className="h-3 w-3 text-teal-600" />
+              <Info className="h-3 w-3 text-[#8B5CF6]" />
               Local extractive mode
             </Link>
           )}
@@ -271,13 +271,13 @@ export default function ChatPage() {
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12 max-w-md mx-auto">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-50 text-[#0F3557] dark:bg-slate-800 dark:text-teal-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F5F3FF] text-[#8B5CF6] dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD]">
                 <MessageSquareText className="h-6 w-6" />
               </div>
-              <h2 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="mt-4 text-base font-semibold text-[#172033] dark:text-white">
                 Ask anything from your uploaded notes
               </h2>
-              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="mt-1.5 text-xs text-[#64748B] dark:text-slate-400 leading-relaxed">
                 Every answer retrieves the most relevant passages and shows verifiable page
                 citations. If your PDFs don’t cover a question, the assistant will say so instead
                 of guessing.
@@ -288,7 +288,7 @@ export default function ChatPage() {
                     key={prompt}
                     type="button"
                     onClick={() => sendQuestion(prompt)}
-                    className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-teal-400 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                    className="rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#172033] hover:border-[#8B5CF6] hover:bg-[#F5F3FF] hover:text-[#6D28D9] dark:border-slate-700 dark:bg-[#101828] dark:text-slate-200 dark:hover:border-[#8B5CF6] cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -304,13 +304,13 @@ export default function ChatPage() {
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
                     m.role === 'user'
-                      ? 'bg-[#0F3557] text-white dark:bg-teal-600'
-                      : 'border border-slate-200 bg-slate-50/70 text-slate-800 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100'
+                      ? 'bg-[#2563EB] text-white'
+                      : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#172033] dark:border-slate-700/80 dark:bg-[#101828] dark:text-slate-100'
                   }`}
                 >
                   {m.insufficient_context && (
-                    <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                      <AlertTriangle className="h-3 w-3" />
+                    <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309] dark:border-[#F59E0B]/40 dark:bg-[#F59E0B]/15 dark:text-amber-300">
+                      <AlertTriangle className="h-3 w-3 text-[#F59E0B]" />
                       Insufficient context in uploaded material
                     </div>
                   )}
@@ -319,7 +319,7 @@ export default function ChatPage() {
                     <CitationChips citations={m.citations} />
                   )}
                   {m.role === 'assistant' && m.provider_used && (
-                    <div className="mt-2 text-[10px] font-mono text-slate-400">
+                    <div className="mt-2 text-[10px] font-mono text-[#64748B]">
                       provider: {m.provider_used}
                     </div>
                   )}
@@ -329,8 +329,8 @@ export default function ChatPage() {
           )}
 
           {sending && (
-            <div className="flex items-center gap-2 text-xs text-slate-500 px-2">
-              <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+            <div className="flex items-center gap-2 text-xs text-[#64748B] px-2">
+              <Loader2 className="h-4 w-4 animate-spin text-[#8B5CF6]" />
               Retrieving passages and drafting grounded response...
             </div>
           )}
@@ -338,14 +338,14 @@ export default function ChatPage() {
         </div>
 
         {error && (
-          <div className="mx-5 mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+          <div className="mx-5 mb-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2 text-xs text-[#B91C1C] dark:border-[#DC2626]/40 dark:bg-[#DC2626]/15 dark:text-red-300">
             {error}
           </div>
         )}
 
         <form
           onSubmit={handleSend}
-          className="border-t border-slate-200 p-4 flex items-center gap-2.5 dark:border-slate-800"
+          className="border-t border-[#E2E8F0] p-4 flex items-center gap-2.5 dark:border-slate-700/80"
         >
           <input
             type="text"

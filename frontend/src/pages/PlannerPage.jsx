@@ -87,17 +87,17 @@ export default function PlannerPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
           Personalized Study Planner
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
           Transparent rule-based scheduler combining your confirmed weak topics, deadlines, daily
           study time, and topic importance.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+        <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C] dark:border-[#DC2626]/40 dark:bg-[#DC2626]/15 dark:text-red-300">
           {error}
         </div>
       )}
@@ -106,8 +106,8 @@ export default function PlannerPage() {
         {/* Create Plan Form */}
         <form onSubmit={handleCreate} className="lg:col-span-5 card p-6 space-y-4 h-fit">
           <div className="flex items-center gap-2">
-            <CalendarRange className="h-4.5 w-4.5 text-teal-600" />
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <CalendarRange className="h-4.5 w-4.5 text-[#2563EB]" />
+            <h2 className="text-base font-semibold text-[#172033] dark:text-white">
               Create Revision Plan
             </h2>
           </div>
@@ -140,25 +140,25 @@ export default function PlannerPage() {
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-[#64748B] dark:text-slate-300 cursor-pointer">
             <input
               type="checkbox"
               checked={includeWeak}
               onChange={(e) => setIncludeWeak(e.target.checked)}
-              className="rounded accent-teal-600"
+              className="rounded accent-[#2563EB]"
             />
             Auto-include weak & developing topics from quiz analytics
           </label>
 
-          <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="space-y-2.5 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
             <div className="flex items-center justify-between">
               <span className="label-text mb-0">Custom Topics & Deadlines</span>
-              <button type="button" onClick={addTopicRow} className="text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400 cursor-pointer">
+              <button type="button" onClick={addTopicRow} className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline dark:text-[#60A5FA] cursor-pointer">
                 + Add topic
               </button>
             </div>
             {customTopics.map((row, idx) => (
-              <div key={idx} className="space-y-1.5 rounded-xl bg-slate-50 p-3 dark:bg-slate-900/60">
+              <div key={idx} className="space-y-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 dark:bg-[#101828] dark:border-slate-700/80">
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -171,7 +171,7 @@ export default function PlannerPage() {
                     <button
                       type="button"
                       onClick={() => removeTopicRow(idx)}
-                      className="text-slate-400 hover:text-rose-500 px-1 cursor-pointer"
+                      className="text-[#64748B] hover:text-[#DC2626] px-1 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -207,24 +207,24 @@ export default function PlannerPage() {
         {/* Active Plans */}
         <div className="lg:col-span-7 space-y-5">
           {loading ? (
-            <div className="card p-8 text-center text-sm text-slate-500">Loading study plans...</div>
+            <div className="card p-8 text-center text-sm text-[#64748B]">Loading study plans...</div>
           ) : plans.length === 0 ? (
             <div className="card p-10 text-center">
               <CalendarRange className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
-              <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">
+              <p className="mt-3 text-sm font-medium text-[#172033] dark:text-slate-200">
                 No study plans yet
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#64748B]">
                 Generate a plan on the left to schedule revision tasks within your daily time limit.
               </p>
             </div>
           ) : (
             plans.map((plan) => (
               <div key={plan.id} className="card overflow-hidden">
-                <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+                <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                      <h2 className="text-base font-semibold text-[#172033] dark:text-white">
                         {plan.title}
                       </h2>
                       <StatusBadge
@@ -232,11 +232,11 @@ export default function PlannerPage() {
                         labelOverride={plan.status === 'completed' ? 'Completed' : 'Active'}
                       />
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-[#64748B] mt-1">
                       {plan.start_date} → {plan.end_date} · {plan.daily_minutes} min/day ·{' '}
                       {plan.completed_tasks}/{plan.total_tasks} tasks done
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-1">{plan.notes}</p>
+                    <p className="text-[11px] text-[#64748B]/80 mt-1">{plan.notes}</p>
                   </div>
                   <button
                     onClick={() => handleDeletePlan(plan.id)}
@@ -247,31 +247,31 @@ export default function PlannerPage() {
                   </button>
                 </div>
 
-                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                <ul className="divide-y divide-[#E2E8F0] dark:divide-slate-700/80">
                   {plan.tasks.map((task) => (
                     <li key={task.id} className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           {task.status === 'completed' ? (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                            <CheckCircle2 className="h-4 w-4 text-[#16A34A] shrink-0" />
                           ) : (
-                            <Clock className="h-4 w-4 text-slate-400 shrink-0" />
+                            <Clock className="h-4 w-4 text-[#64748B] shrink-0" />
                           )}
                           <span
                             className={`text-sm font-semibold ${
                               task.status === 'completed'
-                                ? 'line-through text-slate-400'
-                                : 'text-slate-900 dark:text-white'
+                                ? 'line-through text-[#64748B]'
+                                : 'text-[#172033] dark:text-white'
                             }`}
                           >
                             {task.topic}
                           </span>
                           <StatusBadge status={task.priority} />
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 pl-6">
+                        <p className="text-xs text-[#64748B] dark:text-slate-300 pl-6">
                           {task.task_description}
                         </p>
-                        <p className="text-[11px] text-slate-400 pl-6">
+                        <p className="text-[11px] text-[#64748B]/80 pl-6">
                           Due {task.due_date} · {task.estimated_minutes} min · {task.rationale}
                         </p>
                       </div>

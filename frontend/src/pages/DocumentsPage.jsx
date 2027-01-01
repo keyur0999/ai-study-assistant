@@ -141,10 +141,10 @@ export default function DocumentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
           Document Library
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
           Upload study PDFs. Text is extracted page by page with PyMuPDF, cleaned, split into
           overlapping chunks, embedded, and stored privately under your account.
         </p>
@@ -160,17 +160,17 @@ export default function DocumentsPage() {
         onDrop={handleDrop}
         className={`card border-2 border-dashed p-8 text-center transition-colors ${
           dragActive
-            ? 'border-teal-500 bg-teal-50/50 dark:bg-teal-950/20'
-            : 'border-slate-300 dark:border-slate-700'
+            ? 'border-[#2563EB] bg-[#EFF6FF] dark:bg-[#2563EB]/15'
+            : 'border-[#E2E8F0] dark:border-slate-700'
         }`}
       >
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-blue-300">
           {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Upload className="h-6 w-6" />}
         </div>
-        <h2 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+        <h2 className="mt-4 text-base font-semibold text-[#172033] dark:text-white">
           {uploading ? 'Extracting, chunking & indexing PDF...' : 'Drop a PDF here to upload'}
         </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
           PDF files only · Max 10 MB · Duplicate uploads are detected automatically
         </p>
         <input
@@ -195,8 +195,8 @@ export default function DocumentsPage() {
         <div
           className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${
             message.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
+              ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[#DC2626]/40 dark:bg-[#DC2626]/15 dark:text-red-300'
+              : 'border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D] dark:border-[#16A34A]/40 dark:bg-[#16A34A]/15 dark:text-green-300'
           }`}
         >
           {message.type === 'error' ? (
@@ -213,28 +213,28 @@ export default function DocumentsPage() {
 
       {/* Document Table */}
       <div className="card overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80">
+          <h2 className="text-sm font-semibold text-[#172033] dark:text-white">
             Your Uploaded Documents ({docs.length})
           </h2>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading documents...</div>
+          <div className="p-8 text-center text-sm text-[#64748B]">Loading documents...</div>
         ) : docs.length === 0 ? (
           <div className="p-10 text-center">
             <FileText className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
-            <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">
+            <p className="mt-3 text-sm font-medium text-[#172033] dark:text-slate-200">
               Your library is empty
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#64748B]">
               Upload your first PDF above to start asking grounded questions and generating quizzes.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+              <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:bg-[#101828]/70 dark:text-slate-400">
                 <tr>
                   <th className="px-5 py-3">Document</th>
                   <th className="px-4 py-3">Status</th>
@@ -244,20 +244,20 @@ export default function DocumentsPage() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-700/80">
                 {docs.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                  <tr key={doc.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-navy-50 p-2 text-[#0F3557] dark:bg-slate-800 dark:text-teal-300">
+                        <div className="rounded-lg bg-[#EFF6FF] p-2 text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-blue-300">
                           <FileText className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-medium text-slate-900 dark:text-white truncate max-w-[260px]">
+                          <div className="font-medium text-[#172033] dark:text-white truncate max-w-[260px]">
                             {doc.filename}
                           </div>
                           {doc.error_message && (
-                            <div className="text-xs text-rose-600 dark:text-rose-400 mt-0.5 max-w-[320px]">
+                            <div className="text-xs text-[#DC2626] dark:text-red-400 mt-0.5 max-w-[320px]">
                               {doc.error_message}
                             </div>
                           )}
@@ -267,13 +267,13 @@ export default function DocumentsPage() {
                     <td className="px-4 py-3.5">
                       <StatusBadge status={doc.status} />
                     </td>
-                    <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-[#172033] dark:text-slate-300">
                       {doc.page_count}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-[#172033] dark:text-slate-300">
                       {doc.chunk_count}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-xs">
+                    <td className="px-4 py-3.5 text-[#64748B] dark:text-slate-400 text-xs">
                       {formatBytes(doc.file_size_bytes)}
                     </td>
                     <td className="px-5 py-3.5 text-right">
@@ -316,47 +316,47 @@ export default function DocumentsPage() {
       {inspectDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#101828]/50 backdrop-blur-[2px]"
             onClick={() => setInspectDoc(null)}
           />
-          <div className="relative z-10 flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 dark:bg-[#111B2E] dark:border-slate-800">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+          <div className="relative z-10 flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl bg-[#FFFFFF] shadow-2xl border border-[#E2E8F0] dark:bg-[#172033] dark:border-slate-700/80">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Layers className="h-5 w-5 text-teal-600 shrink-0" />
+                <Layers className="h-5 w-5 text-[#8B5CF6] shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  <h3 className="text-sm font-semibold text-[#172033] dark:text-white truncate">
                     Indexed Chunks — {inspectDoc.filename}
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#64748B]">
                     {chunks.length} chunk(s) stored in database and vector index
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setInspectDoc(null)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#172033] dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-6 space-y-3">
               {chunksLoading ? (
-                <div className="py-10 text-center text-sm text-slate-500">Loading chunks...</div>
+                <div className="py-10 text-center text-sm text-[#64748B]">Loading chunks...</div>
               ) : (
                 chunks.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60"
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-slate-700/80 dark:bg-[#101828]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
-                      <span className="font-semibold text-[#0F3557] dark:text-teal-300">
+                      <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                         Chunk #{c.chunk_index} · Page {c.page_number}
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-[11px] text-[#64748B]">
                         ~{c.token_count} words · {c.vector_id}
                       </span>
                     </div>
-                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                    <p className="text-xs leading-relaxed text-[#172033] dark:text-slate-300 whitespace-pre-wrap">
                       {c.text}
                     </p>
                   </div>
