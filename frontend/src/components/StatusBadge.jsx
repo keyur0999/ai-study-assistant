@@ -4,63 +4,63 @@ import { CheckCircle2, Clock, Loader2, AlertCircle, AlertTriangle, TrendingUp } 
 const STATUS_MAP = {
   completed: {
     label: 'Completed',
-    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900',
+    classes: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-[#16A34A]/15 dark:text-green-300 dark:border-[#16A34A]/40',
     Icon: CheckCircle2,
   },
   processing: {
     label: 'Processing',
-    classes: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-900',
+    classes: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#2563EB]/15 dark:text-blue-300 dark:border-[#2563EB]/40',
     Icon: Loader2,
     spin: true,
   },
   queued: {
     label: 'Queued',
-    classes: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    classes: 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0] dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
     Icon: Clock,
   },
   failed: {
     label: 'Failed',
-    classes: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-900',
+    classes: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] dark:bg-[#DC2626]/15 dark:text-red-300 dark:border-[#DC2626]/40',
     Icon: AlertCircle,
   },
   needs_revision: {
     label: 'Needs Revision',
-    classes: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-900',
+    classes: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] dark:bg-[#DC2626]/15 dark:text-red-300 dark:border-[#DC2626]/40',
     Icon: AlertTriangle,
   },
   developing: {
     label: 'Developing',
-    classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900',
+    classes: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] dark:bg-[#F59E0B]/15 dark:text-amber-300 dark:border-[#F59E0B]/40',
     Icon: TrendingUp,
   },
   strong: {
     label: 'Strong',
-    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900',
+    classes: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-[#16A34A]/15 dark:text-green-300 dark:border-[#16A34A]/40',
     Icon: CheckCircle2,
   },
   insufficient_data: {
     label: 'More Practice Needed',
-    classes: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    classes: 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0] dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
     Icon: Clock,
   },
   high: {
     label: 'High',
-    classes: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-900',
+    classes: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] dark:bg-[#DC2626]/15 dark:text-red-300 dark:border-[#DC2626]/40',
   },
   medium: {
     label: 'Medium',
-    classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900',
+    classes: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] dark:bg-[#F59E0B]/15 dark:text-amber-300 dark:border-[#F59E0B]/40',
   },
   low: {
     label: 'Low',
-    classes: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    classes: 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0] dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
   },
 };
 
 export default function StatusBadge({ status, labelOverride }) {
   const cfg = STATUS_MAP[status] || {
     label: status || 'Unknown',
-    classes: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    classes: 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0] dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
   };
   const Icon = cfg.Icon;
   return (

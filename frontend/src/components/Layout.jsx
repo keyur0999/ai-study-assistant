@@ -53,36 +53,36 @@ export default function Layout({ user, onLogout, dark, onToggleDark }) {
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-[#0B1220]">
+    <div className="flex min-h-screen bg-[#F8FAFC] dark:bg-[#101828]">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#101828]/50 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200/90 bg-white dark:border-slate-800 dark:bg-[#0F172A] transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-800 bg-[#101828] transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between px-5 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F3557] text-white dark:bg-teal-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB] text-white">
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className="leading-tight">
-              <div className="text-sm font-bold text-[#0F3557] dark:text-white">Study Assistant</div>
-              <div className="text-[11px] font-medium text-teal-700 dark:text-teal-400">
+              <div className="text-sm font-bold text-white">Study Assistant</div>
+              <div className="text-[11px] font-medium text-[#A78BFA]">
                 Grounded AI Tutor
               </div>
             </div>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />
@@ -99,8 +99,8 @@ export default function Layout({ user, onLogout, dark, onToggleDark }) {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                   isActive
-                    ? 'bg-[#0F3557] text-white shadow-sm dark:bg-teal-600'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                    ? 'bg-[#2563EB] text-white shadow-sm'
+                    : 'text-slate-300 hover:bg-white/8 hover:text-white'
                 }`
               }
             >
@@ -110,23 +110,23 @@ export default function Layout({ user, onLogout, dark, onToggleDark }) {
           ))}
         </nav>
 
-        <div className="border-t border-slate-100 p-4 dark:border-slate-800 space-y-3">
+        <div className="border-t border-white/10 p-4 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#8B5CF6]/20 text-xs font-bold text-[#DDD6FE] ring-1 ring-[#8B5CF6]/40">
               {initials}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="truncate text-sm font-semibold text-white">
                 {user?.name || 'Student'}
               </div>
-              <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+              <div className="truncate text-xs text-slate-400">
                 {user?.email}
               </div>
             </div>
           </div>
           <button
             onClick={onLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-[#DC2626]/15 hover:border-[#DC2626]/40 hover:text-red-300 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign out
@@ -136,20 +136,20 @@ export default function Layout({ user, onLogout, dark, onToggleDark }) {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 sm:px-6 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1220]/90">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-[#FFFFFF]/95 px-4 sm:px-6 backdrop-blur-md dark:border-slate-700/80 dark:bg-[#101828]/95">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-lg p-2 text-[#64748B] hover:bg-slate-100 hover:text-[#172033] lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-medium text-[#172033] dark:border-slate-700 dark:bg-[#172033] dark:text-slate-200"
               title={health?.privacy?.notice || 'Checking backend status'}
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A]" />
               <span>{aiLabel}</span>
             </div>
           </div>
@@ -157,14 +157,14 @@ export default function Layout({ user, onLogout, dark, onToggleDark }) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setAssistantOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-900/60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] px-3 py-2 text-xs font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/35 dark:border-[#8B5CF6]/40 dark:bg-[#8B5CF6]/15 dark:text-[#DDD6FE] dark:hover:bg-[#8B5CF6]/25 cursor-pointer"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 text-[#8B5CF6]" />
               <span className="hidden sm:inline">Smart Assistant</span>
             </button>
             <button
               onClick={onToggleDark}
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+              className="rounded-xl border border-[#E2E8F0] p-2 text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#172033] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-[#172033] cursor-pointer"
               aria-label="Toggle dark mode"
             >
               {dark ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
